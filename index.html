@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#07060d" />
+<title>SLOT NUMBER — New Year Slot Number Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+html{scroll-behavior:smooth}
+body{margin:0;background:#07060d;color:#f3efe6;font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.font-display{font-family:"Orbitron","Inter",system-ui,sans-serif}
+.bg-aurora{background:radial-gradient(900px 500px at 15% -10%,rgba(139,92,246,.28),transparent 60%),radial-gradient(800px 500px at 90% 0%,rgba(34,211,238,.14),transparent 60%),radial-gradient(700px 500px at 50% 110%,rgba(245,196,81,.12),transparent 60%),#07060d}
+.text-gold-grad{background:linear-gradient(180deg,#fff3c4 0%,#f5c451 55%,#c98a1b 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes fade-up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.animate-fade-up{animation:fade-up .55s cubic-bezier(.2,.7,.2,1) both}
+@keyframes twinkle{0%,100%{opacity:1;filter:brightness(1.2)}50%{opacity:.35;filter:brightness(.7)}}
+.bulb{animation:twinkle 2.4s ease-in-out infinite}
+@keyframes pulse-glow{0%,100%{box-shadow:0 0 30px rgba(245,196,81,.25),inset 0 0 30px rgba(139,92,246,.15)}50%{box-shadow:0 0 55px rgba(245,196,81,.45),inset 0 0 40px rgba(139,92,246,.3)}}
+.animate-pulse-glow{animation:pulse-glow 3.2s ease-in-out infinite}
+@keyframes digit-roll{0%{transform:translateY(-14%);filter:blur(2px)}100%{transform:translateY(14%);filter:blur(0)}}
+.digit-rolling{display:inline-block;animation:digit-roll .09s linear infinite alternate}
+@keyframes pop{0%{transform:scale(.8);opacity:.4}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.animate-pop{display:inline-block;animation:pop .5s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+.btn-shimmer{background-image:linear-gradient(110deg,#f5c451 0%,#ffe9a6 25%,#f5c451 50%,#d99a1e 100%);background-size:200% 100%;animation:shimmer 4s linear infinite}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="bg-aurora relative min-h-screen">
+  <canvas id="snow" aria-hidden="true" class="pointer-events-none fixed inset-0 z-40 h-full w-full"></canvas>
+  <div id="header"></div>
+  <main id="main"></main>
+  <div id="footer"></div>
+</div>
+
+<script>
+var SLOTS = [
+  {
+    "id": "gates-of-olympus",
+    "name": "Gates of Olympus",
+    "category": "myth",
+    "image": "https://images.pexels.com/photos/3636156/pexels-photo-3636156.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=450&w=800"
+  },
+  {
+    "id": "gates-of-olympus-super-scatter",
+    "name": "Gates of Olympus Super Scatter",
+    "category": "myth",
+    "image": "https://images.pexels.com/photos/4655892/pexels-photo-4655892.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=450&w=800"
+  },
+  {
+    "id": "wanted-dead-or-a-wild",
+    "name": "Wanted Dead or a Wild",
+    "category": "western",
+    "image": "https://images.pexels.com/photos/13444726/pexels-photo-13444726.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=450&w=800"
+  },
+  {
+    "id": "wild-bounty-showdown",
+    "name": "Wild Bounty Showdown",
+    "category": "western",
+    "image": "https://images.pexels.com/photos/19228341/pexels-photo-19228341.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=450&w=800"
+  },
+  {
+    "id": "sugar-rush-1000",
+    "name": "SUGAR RUSH 1000",
+    "category": "sweet",
+    "image": "https://images.pexels.com/photos/4475278/pexels-photo-4475278.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=450&w=800"
+  },
+  {
+    "id": "wild-bandito",
+    "name": "WILD BANDITO",
+    "category": "western",
+    "image": "https://images.pexels.com/photos/745203/pexels-photo-745203.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=450&w=800"
+  },
+  {
+    "id": "the-dog-house-megaways",
+    "name": "THE DOG HOUSE MEGAWAYS",
+    "category": "pets",
+    "image": "https://images.pexels.com/photos/12658225/pexels-photo-12658225.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=450&w=800"
+  },
+  {
+    "id": "other-for-every-one-slots",
+    "name": "OTHER FOR EVERY ONE SLOTS (95% chance)",
+    "category": "other",
+    "image": "https://images.pexels.com/photos/29790832/pexels-photo-29790832.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=450&w=800"
+  }
+];
+var LANGS = [{"code":"ru","label":"Русский"},{"code":"en","label":"English"},{"code":"de","label":"Deutsch"},{"code":"pt-BR","label":"Português (Brasil)"},{"code":"pt-PT","label":"Português (Portugal)"},{"code":"fr","label":"Français"}];
+var I18N = {
+ "ru": {
+  "nav_home": "Главная",
+  "nav_catalog": "Каталог",
+  "nav_how": "Как это работает",
+  "hero_badge": "Новогодняя версия",
+  "hero_sub": "Выберите слот и получите личное число от 5 до 100. Результат сохраняется отдельно для каждого слота, пока вы сами не сгенерируете новый.",
+  "search_ph": "Поиск по названию…",
+  "cat_all": "Все",
+  "cat_myth": "Мифология",
+  "cat_western": "Вестерн",
+  "cat_sweet": "Сладости",
+  "cat_pets": "Питомцы",
+  "cat_other": "Другое",
+  "desc_myth": "Боги, молнии и небесные чертоги Олимпа.",
+  "desc_western": "Пыль прерий, шерифы и охотники за головами.",
+  "desc_sweet": "Яркий мир конфет и леденцов.",
+  "desc_pets": "Уютный дом, весёлые псы и большие кости.",
+  "desc_other": "Универсальный вариант для любого слота.",
+  "open": "Открыть слот",
+  "no_results": "Ничего не найдено",
+  "catalog_title": "Каталог слотов",
+  "slots_count": "Слотов: {n}",
+  "back": "← В каталог",
+  "current_label": "Ваше текущее число",
+  "generate": "Сгенерировать новое число",
+  "calculating": "Рассчитываем наиболее вероятное число…",
+  "next_in": "Следующая попытка через {s} с",
+  "saved_label": "Сохранено на этом устройстве",
+  "generated_at": "Сгенерировано",
+  "how_title": "Как это работает",
+  "how_1": "Один раз зарегистрируйтесь через 1xBet Casino, чтобы открыть генератор.",
+  "how_2": "Откройте любой слот — его число создаётся один раз и сохраняется на вашем устройстве.",
+  "how_3": "Нажмите кнопку, чтобы получить новое число. Новая попытка доступна раз в 15 секунд.",
+  "reg_title": "Регистрация для доступа к генератору",
+  "reg_text": "Чтобы генерировать числа, зарегистрируйтесь в 1xBet Casino по нашей ссылке. Нажмите кнопку — регистрация откроется в новой вкладке, а генератор здесь разблокируется сразу.",
+  "reg_btn": "Регистрация в 1xBet Casino",
+  "reg_note": "После регистрации просто вернитесь на эту вкладку.",
+  "reg_ok": "Доступ открыт",
+  "reg_short": "Регистрация",
+  "locked_title": "Генератор заблокирован",
+  "locked_text": "Зарегистрируйтесь, чтобы получить число для этого слота.",
+  "err_save": "Не удалось сохранить результат: хранилище браузера недоступно. Число может сброситься после перезагрузки.",
+  "footer_18": "18+ · Играйте ответственно",
+  "not_found": "Слот не найден"
+ },
+ "en": {
+  "nav_home": "Home",
+  "nav_catalog": "Catalog",
+  "nav_how": "How it works",
+  "hero_badge": "New Year Edition",
+  "hero_sub": "Pick a slot and get your personal number from 5 to 100. The result is saved separately for every slot until you generate a new one yourself.",
+  "search_ph": "Search by name…",
+  "cat_all": "All",
+  "cat_myth": "Mythology",
+  "cat_western": "Western",
+  "cat_sweet": "Sweets",
+  "cat_pets": "Pets",
+  "cat_other": "Other",
+  "desc_myth": "Gods, lightning and the celestial halls of Olympus.",
+  "desc_western": "Prairie dust, sheriffs and bounty hunters.",
+  "desc_sweet": "A bright world of candy and lollipops.",
+  "desc_pets": "A cozy house, cheerful dogs and big bones.",
+  "desc_other": "A universal option for any slot.",
+  "open": "Open slot",
+  "no_results": "Nothing found",
+  "catalog_title": "Slot catalog",
+  "slots_count": "Slots: {n}",
+  "back": "← Back to catalog",
+  "current_label": "Your current number",
+  "generate": "Generate new number",
+  "calculating": "Calculating the most probable number…",
+  "next_in": "Next attempt in {s} s",
+  "saved_label": "Saved on this device",
+  "generated_at": "Generated",
+  "how_title": "How it works",
+  "how_1": "Register once via 1xBet Casino to unlock the generator.",
+  "how_2": "Open any slot — its number is created once and saved on your device.",
+  "how_3": "Press the button to get a new number. A new attempt is available every 15 seconds.",
+  "reg_title": "Register to access the generator",
+  "reg_text": "To generate numbers, register at 1xBet Casino via our link. Press the button — registration opens in a new tab and the generator here unlocks right away.",
+  "reg_btn": "Register at 1xBet Casino",
+  "reg_note": "After registering, just come back to this tab.",
+  "reg_ok": "Access unlocked",
+  "reg_short": "Register",
+  "locked_title": "Generator is locked",
+  "locked_text": "Register to get a number for this slot.",
+  "err_save": "Could not save the result: browser storage is unavailable. The number may reset after a reload.",
+  "footer_18": "18+ · Play responsibly",
+  "not_found": "Slot not found"
+ },
+ "de": {
+  "nav_home": "Startseite",
+  "nav_catalog": "Katalog",
+  "nav_how": "So funktioniert's",
+  "hero_badge": "Neujahrs-Edition",
+  "hero_sub": "Wähle einen Slot und erhalte deine persönliche Zahl von 5 bis 100. Das Ergebnis wird für jeden Slot separat gespeichert, bis du selbst eine neue Zahl erzeugst.",
+  "search_ph": "Nach Namen suchen…",
+  "cat_all": "Alle",
+  "cat_myth": "Mythologie",
+  "cat_western": "Western",
+  "cat_sweet": "Süßes",
+  "cat_pets": "Haustiere",
+  "cat_other": "Sonstige",
+  "desc_myth": "Götter, Blitze und die himmlischen Hallen des Olymp.",
+  "desc_western": "Prärie-Staub, Sheriffs und Kopfgeldjäger.",
+  "desc_sweet": "Eine bunte Welt aus Bonbons und Lutschern.",
+  "desc_pets": "Ein gemütliches Haus, fröhliche Hunde und große Knochen.",
+  "desc_other": "Eine universelle Option für jeden Slot.",
+  "open": "Slot öffnen",
+  "no_results": "Nichts gefunden",
+  "catalog_title": "Slot-Katalog",
+  "slots_count": "Slots: {n}",
+  "back": "← Zurück zum Katalog",
+  "current_label": "Deine aktuelle Zahl",
+  "generate": "Neue Zahl generieren",
+  "calculating": "Wir berechnen die wahrscheinlichste Zahl…",
+  "next_in": "Nächster Versuch in {s} s",
+  "saved_label": "Auf diesem Gerät gespeichert",
+  "generated_at": "Generiert",
+  "how_title": "So funktioniert's",
+  "how_1": "Registriere dich einmal über 1xBet Casino, um den Generator freizuschalten.",
+  "how_2": "Öffne einen beliebigen Slot – seine Zahl wird einmal erzeugt und auf deinem Gerät gespeichert.",
+  "how_3": "Drücke den Button für eine neue Zahl. Alle 15 Sekunden ist ein neuer Versuch möglich.",
+  "reg_title": "Registriere dich für den Zugang zum Generator",
+  "reg_text": "Um Zahlen zu generieren, registriere dich über unseren Link bei 1xBet Casino. Klicke auf den Button – die Registrierung öffnet sich in einem neuen Tab und der Generator wird hier sofort freigeschaltet.",
+  "reg_btn": "Bei 1xBet Casino registrieren",
+  "reg_note": "Kehre nach der Registrierung einfach zu diesem Tab zurück.",
+  "reg_ok": "Zugang freigeschaltet",
+  "reg_short": "Registrieren",
+  "locked_title": "Generator gesperrt",
+  "locked_text": "Registriere dich, um eine Zahl für diesen Slot zu erhalten.",
+  "err_save": "Das Ergebnis konnte nicht gespeichert werden: Der Browser-Speicher ist nicht verfügbar. Die Zahl kann nach dem Neuladen zurückgesetzt werden.",
+  "footer_18": "18+ · Spiele verantwortungsvoll",
+  "not_found": "Slot nicht gefunden"
+ },
+ "pt-BR": {
+  "nav_home": "Início",
+  "nav_catalog": "Catálogo",
+  "nav_how": "Como funciona",
+  "hero_badge": "Edição de Ano Novo",
+  "hero_sub": "Escolha um slot e receba seu número pessoal de 5 a 100. O resultado fica salvo separadamente para cada slot até você gerar um novo.",
+  "search_ph": "Buscar pelo nome…",
+  "cat_all": "Todos",
+  "cat_myth": "Mitologia",
+  "cat_western": "Faroeste",
+  "cat_sweet": "Doces",
+  "cat_pets": "Pets",
+  "cat_other": "Outros",
+  "desc_myth": "Deuses, raios e os salões celestiais do Olimpo.",
+  "desc_western": "Poeira da pradaria, xerifes e caçadores de recompensas.",
+  "desc_sweet": "Um mundo colorido de doces e pirulitos.",
+  "desc_pets": "Uma casa aconchegante, cães alegres e ossos gigantes.",
+  "desc_other": "Uma opção universal para qualquer slot.",
+  "open": "Abrir slot",
+  "no_results": "Nada encontrado",
+  "catalog_title": "Catálogo de slots",
+  "slots_count": "Slots: {n}",
+  "back": "← Voltar ao catálogo",
+  "current_label": "Seu número atual",
+  "generate": "Gerar novo número",
+  "calculating": "Calculando o número mais provável…",
+  "next_in": "Próxima tentativa em {s} s",
+  "saved_label": "Salvo neste dispositivo",
+  "generated_at": "Gerado",
+  "how_title": "Como funciona",
+  "how_1": "Cadastre-se uma vez pelo 1xBet Casino para liberar o gerador.",
+  "how_2": "Abra qualquer slot — o número é criado uma vez e salvo no seu dispositivo.",
+  "how_3": "Clique no botão para gerar um novo número. Uma nova tentativa fica disponível a cada 15 segundos.",
+  "reg_title": "Cadastre-se para acessar o gerador",
+  "reg_text": "Para gerar números, cadastre-se no 1xBet Casino pelo nosso link. Clique no botão — o cadastro abre em uma nova aba e o gerador aqui é liberado na hora.",
+  "reg_btn": "Cadastrar no 1xBet Casino",
+  "reg_note": "Depois de se cadastrar, é só voltar para esta aba.",
+  "reg_ok": "Acesso liberado",
+  "reg_short": "Cadastrar",
+  "locked_title": "Gerador bloqueado",
+  "locked_text": "Cadastre-se para receber um número deste slot.",
+  "err_save": "Não foi possível salvar o resultado: o armazenamento do navegador está indisponível. O número pode ser redefinido após recarregar.",
+  "footer_18": "18+ · Jogue com responsabilidade",
+  "not_found": "Slot não encontrado"
+ },
+ "pt-PT": {
+  "nav_home": "Início",
+  "nav_catalog": "Catálogo",
+  "nav_how": "Como funciona",
+  "hero_badge": "Edição de Ano Novo",
+  "hero_sub": "Escolha um slot e obtenha o seu número pessoal de 5 a 100. O resultado é guardado separadamente para cada slot até gerar um novo.",
+  "search_ph": "Pesquisar por nome…",
+  "cat_all": "Todos",
+  "cat_myth": "Mitologia",
+  "cat_western": "Faroeste",
+  "cat_sweet": "Doces",
+  "cat_pets": "Animais",
+  "cat_other": "Outros",
+  "desc_myth": "Deuses, relâmpagos e os salões celestiais do Olimpo.",
+  "desc_western": "Poeira da pradaria, xerifes e caçadores de recompensas.",
+  "desc_sweet": "Um mundo colorido de doces e chupa-chupas.",
+  "desc_pets": "Uma casa acolhedora, cães alegres e ossos enormes.",
+  "desc_other": "Uma opção universal para qualquer slot.",
+  "open": "Abrir slot",
+  "no_results": "Nada encontrado",
+  "catalog_title": "Catálogo de slots",
+  "slots_count": "Slots: {n}",
+  "back": "← Voltar ao catálogo",
+  "current_label": "O seu número atual",
+  "generate": "Gerar novo número",
+  "calculating": "A calcular o número mais provável…",
+  "next_in": "Próxima tentativa em {s} s",
+  "saved_label": "Guardado neste dispositivo",
+  "generated_at": "Gerado",
+  "how_title": "Como funciona",
+  "how_1": "Registe-se uma vez através do 1xBet Casino para desbloquear o gerador.",
+  "how_2": "Abra qualquer slot — o número é criado uma vez e guardado no seu dispositivo.",
+  "how_3": "Carregue no botão para obter um novo número. Uma nova tentativa fica disponível a cada 15 segundos.",
+  "reg_title": "Registe-se para aceder ao gerador",
+  "reg_text": "Para gerar números, registe-se no 1xBet Casino através da nossa ligação. Carregue no botão — o registo abre num novo separador e o gerador aqui é desbloqueado de imediato.",
+  "reg_btn": "Registar no 1xBet Casino",
+  "reg_note": "Depois de se registar, volte simplesmente a este separador.",
+  "reg_ok": "Acesso desbloqueado",
+  "reg_short": "Registar",
+  "locked_title": "Gerador bloqueado",
+  "locked_text": "Registe-se para obter um número para este slot.",
+  "err_save": "Não foi possível guardar o resultado: o armazenamento do navegador não está disponível. O número pode ser reposto após recarregar.",
+  "footer_18": "18+ · Jogue com responsabilidade",
+  "not_found": "Slot não encontrado"
+ },
+ "fr": {
+  "nav_home": "Accueil",
+  "nav_catalog": "Catalogue",
+  "nav_how": "Comment ça marche",
+  "hero_badge": "Édition Nouvel An",
+  "hero_sub": "Choisissez une slot et obtenez votre numéro personnel de 5 à 100. Le résultat est enregistré séparément pour chaque slot jusqu'à ce que vous en génériez un nouveau.",
+  "search_ph": "Rechercher par nom…",
+  "cat_all": "Tous",
+  "cat_myth": "Mythologie",
+  "cat_western": "Western",
+  "cat_sweet": "Sucreries",
+  "cat_pets": "Animaux",
+  "cat_other": "Autres",
+  "desc_myth": "Dieux, éclairs et salles célestes de l'Olympe.",
+  "desc_western": "Poussière de la prairie, shérifs et chasseurs de primes.",
+  "desc_sweet": "Un monde coloré de bonbons et de sucettes.",
+  "desc_pets": "Une maison chaleureuse, des chiens joyeux et de gros os.",
+  "desc_other": "Une option universelle pour n'importe quelle slot.",
+  "open": "Ouvrir la slot",
+  "no_results": "Aucun résultat",
+  "catalog_title": "Catalogue des slots",
+  "slots_count": "Slots : {n}",
+  "back": "← Retour au catalogue",
+  "current_label": "Votre numéro actuel",
+  "generate": "Générer un nouveau numéro",
+  "calculating": "Calcul du numéro le plus probable…",
+  "next_in": "Prochain essai dans {s} s",
+  "saved_label": "Enregistré sur cet appareil",
+  "generated_at": "Généré",
+  "how_title": "Comment ça marche",
+  "how_1": "Inscrivez-vous une fois via 1xBet Casino pour débloquer le générateur.",
+  "how_2": "Ouvrez n'importe quelle slot : son numéro est créé une seule fois et enregistré sur votre appareil.",
+  "how_3": "Appuyez sur le bouton pour obtenir un nouveau numéro. Un nouvel essai est possible toutes les 15 secondes.",
+  "reg_title": "Inscrivez-vous pour accéder au générateur",
+  "reg_text": "Pour générer des numéros, inscrivez-vous chez 1xBet Casino via notre lien. Cliquez sur le bouton : l'inscription s'ouvre dans un nouvel onglet et le générateur est débloqué ici immédiatement.",
+  "reg_btn": "S'inscrire chez 1xBet Casino",
+  "reg_note": "Après l'inscription, revenez simplement sur cet onglet.",
+  "reg_ok": "Accès débloqué",
+  "reg_short": "S'inscrire",
+  "locked_title": "Générateur verrouillé",
+  "locked_text": "Inscrivez-vous pour obtenir un numéro pour cette slot.",
+  "err_save": "Impossible d'enregistrer le résultat : le stockage du navigateur est indisponible. Le numéro peut être réinitialisé après un rechargement.",
+  "footer_18": "18+ · Jouez de manière responsable",
+  "not_found": "Slot introuvable"
+ }
+};
+
+// ---------------------------------------------------------------- config
+var REFERRAL_URL = "https://r1wbgvs.com/casino/list?open=register&p=slq9";
+var COOLDOWN_SECONDS = 15;
+var ROLL_MS = 1600;
+
+// ---------------------------------------------------------------- random (crypto, no modulo bias)
+function randomInt(min, max) {
+  var range = max - min + 1;
+  var c = window.crypto;
+  if (!c || !c.getRandomValues) return min + Math.floor(Math.random() * range);
+  var maxUint = 0x100000000, limit = maxUint - (maxUint % range), buf = new Uint32Array(1), x;
+  do { c.getRandomValues(buf); x = buf[0]; } while (x >= limit);
+  return min + (x % range);
+}
+// 5..100: the lower half (5–50) is much more frequent than the upper half (51–100)
+function generateNumber() {
+  return randomInt(1, 100) <= 85 ? randomInt(5, 50) : randomInt(51, 100);
+}
+
+// ---------------------------------------------------------------- storage (localStorage; replace with API calls for server storage)
+var K_UID = "sn_uid", K_RESULTS = "sn_results_v1", K_CD = "sn_cooldowns_v1", K_REG = "sn_registered_v1", K_LANG = "sn_lang";
+function read(key, fb) { try { var r = localStorage.getItem(key); return r ? JSON.parse(r) : fb; } catch (e) { return fb; } }
+function write(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); return true; } catch (e) { return false; } }
+function uuid() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return "u-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+}
+function getUserId() {
+  var id = "";
+  try { id = localStorage.getItem(K_UID) || ""; } catch (e) {}
+  if (!id) { id = uuid(); try { localStorage.setItem(K_UID, id); } catch (e) {} }
+  return id;
+}
+function getResult(slotId) {
+  var r = read(K_RESULTS, {})[getUserId() + ":" + slotId];
+  return r && typeof r.value === "number" ? r : null;
+}
+function saveResult(slotId, value) {
+  var uid = getUserId(), map = read(K_RESULTS, {});
+  map[uid + ":" + slotId] = { value: value, at: Date.now(), userId: uid, slotId: slotId };
+  return write(K_RESULTS, map);
+}
+function getCooldownEnd(slotId) { return read(K_CD, {})[getUserId() + ":" + slotId] || 0; }
+function setCooldownEnd(slotId, end) { var m = read(K_CD, {}); m[getUserId() + ":" + slotId] = end; write(K_CD, m); }
+
+// ---------------------------------------------------------------- i18n
+function detectLang() {
+  var saved = null; try { saved = localStorage.getItem(K_LANG); } catch (e) {}
+  if (saved && I18N[saved]) return saved;
+  var l = (navigator.language || "en").toLowerCase();
+  if (l.indexOf("ru") === 0) return "ru";
+  if (l.indexOf("de") === 0) return "de";
+  if (l.indexOf("fr") === 0) return "fr";
+  if (l === "pt-pt") return "pt-PT";
+  if (l.indexOf("pt") === 0) return "pt-BR";
+  return "en";
+}
+var lang = detectLang();
+function t(key, vars) {
+  var s = (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+  if (vars) for (var k in vars) s = s.replace("{" + k + "}", vars[k]);
+  return s;
+}
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function $(sel) { return document.querySelector(sel); }
+
+// ---------------------------------------------------------------- state
+var registered = read(K_REG, false) === true;
+var query = "", cat = "all";
+var CATS = SLOTS.map(function (s) { return s.category; }).filter(function (c, i, a) { return a.indexOf(c) === i; });
+var S = null; // current slot page state
+
+// ---------------------------------------------------------------- shared UI pieces
+var BULB_COLORS = ["#ef4444", "#f5c451", "#22d3ee", "#a78bfa", "#34d399"];
+function garland() {
+  var h = "";
+  for (var i = 0; i < 48; i++) {
+    var c = BULB_COLORS[i % 5];
+    h += '<span class="bulb mt-0.5 block h-2 w-2 shrink-0 rounded-full" style="background:' + c + ";box-shadow:0 0 8px 2px " + c + ";animation-delay:" + ((i % 7) * 0.35) + 's"></span>';
+  }
+  return '<div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 flex h-3 items-start justify-between overflow-hidden">' + h + "</div>";
+}
+var SNOWFLAKE = '<svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M3.5 7l17 10M20.5 7l-17 10"/><path d="M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5M3 9.8l3.2.6-.6 3.2M21 14.2l-3.2-.6.6-3.2M3 14.2l3.2-.6-.6-3.2M21 9.8l-3.2.6.6 3.2"/></svg>';
+
+function renderHeader() {
+  var opts = LANGS.map(function (l) {
+    return '<option value="' + l.code + '"' + (l.code === lang ? " selected" : "") + ' class="bg-[#14121c]">' + esc(l.label) + "</option>";
+  }).join("");
+  var right = registered
+    ? '<span class="hidden items-center gap-1.5 rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-3 py-2 text-xs font-semibold text-emerald-300 sm:inline-flex">✓ ' + t("reg_ok") + "</span>"
+    : '<a href="' + REFERRAL_URL + '" target="_blank" rel="noopener noreferrer" data-register class="btn-shimmer rounded-lg px-3 py-2 text-xs font-bold text-[#1a1203] shadow-[0_0_18px_rgba(245,196,81,0.4)] transition hover:scale-105 sm:text-sm">' + t("reg_short") + "</a>";
+  var nav = [["#/", t("nav_home")], ["#/catalog", t("nav_catalog")], ["#/how", t("nav_how")]].map(function (n) {
+    return '<a href="' + n[0] + '" class="rounded-lg px-3 py-2 text-sm font-medium text-white/70 transition hover:bg-white/5 hover:text-[#f5c451]">' + n[1] + "</a>";
+  }).join("");
+  $("#header").innerHTML =
+    '<header class="sticky top-0 z-30 border-b border-white/10 bg-[#07060d]/80 backdrop-blur-xl">' + garland() +
+    '<div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 pb-3 pt-5 sm:px-6">' +
+    '<a href="#/" class="group flex items-center gap-2.5"><span class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-[#f5c451] to-[#a855f7] text-[#07060d] shadow-[0_0_20px_rgba(245,196,81,0.5)] transition-transform group-hover:rotate-45">' + SNOWFLAKE + "</span>" +
+    '<span class="font-display text-base font-black tracking-wider sm:text-lg">SLOT <span class="text-gold-grad">NUMBER</span></span></a>' +
+    '<nav class="hidden items-center gap-1 md:flex">' + nav + "</nav>" +
+    '<div class="flex items-center gap-2"><select id="lang" aria-label="Language" class="max-w-[9.5rem] cursor-pointer rounded-lg border border-white/15 bg-[#14121c] px-2 py-2 text-xs font-medium text-white outline-none transition hover:border-[#f5c451]/60 focus:border-[#f5c451] sm:text-sm">' + opts + "</select>" + right + "</div></div></header>";
+}
+
+function renderFooter() {
+  $("#footer").innerHTML =
+    '<footer class="relative mt-10 border-t border-white/10 bg-[#07060d]/90"><div aria-hidden="true" class="absolute inset-x-0 -top-4 h-4 overflow-hidden"><div class="mx-auto h-8 w-[110%] -translate-x-[5%] rounded-[50%] bg-gradient-to-b from-white to-slate-300 opacity-90 shadow-[0_0_30px_rgba(255,255,255,0.5)]"></div></div>' +
+    '<div class="mx-auto max-w-7xl space-y-3 px-4 py-8 text-center text-xs leading-relaxed text-white/50 sm:px-6"><p class="mx-auto max-w-3xl">' + esc(t("disclaimer")) + '</p><p class="font-semibold text-white/70">❄ SLOT NUMBER · ' + esc(t("footer_18")) + " ❄</p></div></footer>";
+}
+
+function registerCard() {
+  return '<div class="relative overflow-hidden rounded-2xl border border-[#f5c451]/40 bg-gradient-to-br from-[#1d1530] via-[#14121c] to-[#1a1408] p-5 shadow-[0_0_40px_rgba(245,196,81,0.15)] sm:p-7">' +
+    '<div class="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-[#8b5cf6]/25 blur-3xl"></div>' +
+    '<div class="relative flex flex-col gap-5 md:flex-row md:items-center md:justify-between"><div class="max-w-2xl">' +
+    '<h3 class="text-lg font-extrabold text-white sm:text-xl">🎄 ' + esc(t("reg_title")) + '</h3><p class="mt-2 text-sm leading-relaxed text-white/70">' + esc(t("reg_text")) + "</p></div>" +
+    '<div class="flex flex-col items-start gap-2 md:items-center"><a href="' + REFERRAL_URL + '" target="_blank" rel="noopener noreferrer" data-register class="btn-shimmer inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl px-6 py-3.5 text-sm font-extrabold uppercase tracking-wide text-[#1a1203] shadow-[0_0_28px_rgba(245,196,81,0.45)] transition hover:scale-[1.04] active:scale-95 md:w-auto">' + esc(t("reg_btn")) + ' <span aria-hidden="true">→</span></a>' +
+    '<span class="text-xs text-white/50">' + esc(t("reg_note")) + "</span></div></div></div>";
+}
+
+function disclaimer() {
+  return '<div class="flex items-start gap-3 rounded-xl border border-[#22d3ee]/25 bg-[#22d3ee]/5 px-4 py-3 text-sm leading-relaxed text-cyan-100/90"><span aria-hidden="true" class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border border-[#22d3ee]/60 text-xs font-bold text-[#22d3ee]">i</span><p>' + esc(t("disclaimer")) + "</p></div>";
+}
+
+function howItWorks() {
+  var cards = [1, 2, 3].map(function (n) {
+    return '<div class="rounded-2xl border border-white/10 bg-[#14121c]/80 p-5 transition hover:border-[#8b5cf6]/50"><span class="font-display grid h-10 w-10 place-items-center rounded-full bg-gradient-to-br from-[#f5c451] to-[#a855f7] text-base font-black text-[#07060d]">' + n + '</span><p class="mt-4 text-sm leading-relaxed text-white/75">' + esc(t("how_" + n)) + "</p></div>";
+  }).join("");
+  return '<section id="how" class="scroll-mt-28"><h2 class="text-2xl font-extrabold sm:text-3xl">' + esc(t("how_title")) + '</h2><div class="mt-6 grid gap-4 md:grid-cols-3">' + cards + "</div></section>";
+}
+
+// ---------------------------------------------------------------- home page
+function slotCard(s, i) {
+  var saved = registered ? getResult(s.id) : null;
+  return '<a href="#/slot/' + s.id + '" class="animate-fade-up group relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#14121c] transition duration-300 hover:-translate-y-1.5 hover:border-[#f5c451]/60 hover:shadow-[0_12px_50px_-10px_rgba(139,92,246,0.6)]" style="animation-delay:' + Math.min(i, 8) * 60 + 'ms">' +
+    '<div class="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-[#2a1b4d] to-[#07060d]"><img src="' + s.image + '" alt="' + esc(s.name) + '" loading="lazy" onerror="this.style.display=\'none\'" class="h-full w-full object-cover transition duration-700 group-hover:scale-110">' +
+    '<div class="absolute inset-0 bg-gradient-to-t from-[#14121c] via-[#14121c]/20 to-transparent"></div>' +
+    '<span class="absolute left-3 top-3 rounded-full border border-white/20 bg-black/50 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#f5c451] backdrop-blur">' + esc(t("cat_" + s.category)) + "</span>" +
+    (saved ? '<span class="font-display absolute right-3 top-3 grid min-w-10 place-items-center rounded-full border border-[#f5c451]/60 bg-black/60 px-2.5 py-1 text-sm font-extrabold text-[#f5c451] shadow-[0_0_14px_rgba(245,196,81,0.5)] backdrop-blur">' + saved.value + "</span>" : "") +
+    "</div>" +
+    '<div class="flex flex-1 flex-col gap-2 p-4"><h3 class="text-base font-extrabold leading-tight text-white">' + esc(s.name) + '</h3><p class="flex-1 text-sm leading-relaxed text-white/60">' + esc(t("desc_" + s.category)) + "</p>" +
+    '<span class="mt-2 inline-flex items-center justify-center gap-2 rounded-xl border border-[#f5c451]/40 bg-[#f5c451]/10 px-4 py-2.5 text-sm font-bold text-[#f5c451] transition group-hover:bg-[#f5c451] group-hover:text-[#1a1203]">' + esc(t("open")) + ' <span aria-hidden="true">→</span></span></div></a>';
+}
+
+function filtered() {
+  var q = query.trim().toLowerCase();
+  return SLOTS.filter(function (s) { return (cat === "all" || s.category === cat) && (!q || s.name.toLowerCase().indexOf(q) !== -1); });
+}
+
+function chips() {
+  return ["all"].concat(CATS).map(function (c) {
+    var on = cat === c;
+    return '<button data-cat="' + c + '" class="rounded-full border px-4 py-1.5 text-sm font-semibold transition ' +
+      (on ? "border-[#f5c451] bg-[#f5c451] text-[#1a1203] shadow-[0_0_18px_rgba(245,196,81,0.45)]" : "border-white/15 bg-white/5 text-white/70 hover:border-[#8b5cf6] hover:text-white") + '">' + esc(t("cat_" + c)) + "</button>";
+  }).join("");
+}
+
+function gridHtml() {
+  var list = filtered();
+  if (!list.length) return '<p class="mt-10 rounded-2xl border border-dashed border-white/15 py-14 text-center text-white/50">' + esc(t("no_results")) + "</p>";
+  return '<div class="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">' + list.map(slotCard).join("") + "</div>";
+}
+
+function updateGrid() {
+  var g = $("#grid"); if (!g) return;
+  g.innerHTML = gridHtml();
+  $("#count").textContent = t("slots_count", { n: filtered().length });
+  $("#chips").innerHTML = chips();
+}
+
+function renderHome(route) {
+  $("#main").innerHTML =
+    '<div class="animate-fade-up"><section class="relative mx-auto max-w-7xl px-4 pb-10 pt-12 text-center sm:px-6 sm:pt-20">' +
+    '<span class="inline-flex items-center gap-2 rounded-full border border-[#8b5cf6]/50 bg-[#8b5cf6]/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-violet-200">❄ ' + esc(t("hero_badge")) + " ❄</span>" +
+    '<h1 class="font-display mt-6 text-4xl font-black leading-tight tracking-wider sm:text-6xl lg:text-7xl">SLOT <span class="text-gold-grad drop-shadow-[0_0_25px_rgba(245,196,81,0.5)]">NUMBER</span></h1>' +
+    '<p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-white/70 sm:text-lg">' + esc(t("hero_sub")) + "</p></section>" +
+    '<div class="mx-auto max-w-7xl space-y-14 px-4 pb-16 sm:px-6">' + (registered ? "" : registerCard()) +
+    '<section id="catalog" class="scroll-mt-28"><div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between"><div><h2 class="text-2xl font-extrabold sm:text-3xl">' + esc(t("catalog_title")) + '</h2><p id="count" class="mt-1 text-sm text-white/50"></p></div>' +
+    '<div class="relative w-full lg:max-w-sm"><svg viewBox="0 0 24 24" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' +
+    '<input id="search" value="' + esc(query) + '" placeholder="' + esc(t("search_ph")) + '" class="w-full rounded-xl border border-white/15 bg-[#14121c] py-3 pl-10 pr-4 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-[#f5c451] focus:shadow-[0_0_0_3px_rgba(245,196,81,0.15)]"></div></div>' +
+    '<div id="chips" class="mt-5 flex flex-wrap gap-2"></div><div id="grid"></div></section>' +
+    howItWorks() + disclaimer() + "</div></div>";
+  updateGrid();
+  var id = route === "/catalog" ? "catalog" : route === "/how" ? "how" : null;
+  if (id) requestAnimationFrame(function () { var el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); });
+  else window.scrollTo(0, 0);
+}
+
+// ---------------------------------------------------------------- slot page
+function remaining() { return S ? Math.max(0, Math.ceil((S.cdEnd - Date.now()) / 1000)) : 0; }
+
+function stopTimers() {
+  if (S) { clearTimeout(S.timer); clearInterval(S.ticker); }
+}
+
+function updateDigits(pop) {
+  var el = $("#digits"); if (!el || !S) return;
+  var locked = !registered;
+  var arr = locked || S.display == null ? ["?"] : String(S.display).split("");
+  var spanCls = (S.rolling ? "digit-rolling" : pop && !locked ? "animate-pop" : "") + (locked ? "" : " text-gold-grad drop-shadow-[0_0_14px_rgba(245,196,81,0.55)]");
+  el.innerHTML = arr.map(function (d) {
+    return '<div class="font-display grid h-28 w-20 place-items-center overflow-hidden rounded-2xl border border-[#f5c451]/50 bg-gradient-to-b from-[#241a3d] to-[#0a0810] text-6xl font-black shadow-[inset_0_0_25px_rgba(0,0,0,0.8),0_0_25px_rgba(245,196,81,0.25)] sm:h-44 sm:w-32 sm:text-8xl ' + (locked ? "text-white/25 blur-[1px]" : "") + '"><span class="' + spanCls + '">' + d + "</span></div>";
+  }).join("");
+  var saved = $("#saved");
+  if (saved) saved.innerHTML = S.stored && !locked ? "✓ " + esc(t("saved_label")) + " · " + esc(t("generated_at")) + ": " + esc(new Date(S.stored.at).toLocaleString(lang)) : "";
+}
+
+function updateButton() {
+  var el = $("#genwrap"); if (!el || !S) return;
+  var locked = !registered, rem = remaining(), busy = S.rolling || rem > 0;
+  var cls = locked || busy ? "cursor-not-allowed border border-white/10 bg-white/5 text-white/45" : "btn-shimmer text-[#1a1203] shadow-[0_0_35px_rgba(245,196,81,0.5)] hover:scale-[1.03] active:scale-95";
+  el.innerHTML =
+    (locked ? '<p class="mb-4 text-sm text-white/60"><span class="font-bold text-white">🔒 ' + esc(t("locked_title")) + ".</span> " + esc(t("locked_text")) + "</p>" : "") +
+    '<button id="gen" ' + (locked || busy ? "disabled" : "") + ' class="w-full rounded-2xl px-6 py-4 text-sm font-extrabold uppercase tracking-wide transition sm:text-base ' + cls + '">' +
+    (busy && !locked ? '<span class="inline-flex items-center justify-center gap-2.5"><span class="h-4 w-4 animate-spin rounded-full border-2 border-[#f5c451]/30 border-t-[#f5c451]"></span>' + esc(t("calculating")) + "</span>" : esc(t("generate"))) + "</button>" +
+    (rem > 0 && !locked ? '<div class="mt-3"><div class="h-1.5 overflow-hidden rounded-full bg-white/10"><div id="cdbar" class="h-full rounded-full bg-gradient-to-r from-[#8b5cf6] via-[#22d3ee] to-[#f5c451] transition-[width] duration-300 ease-linear" style="width:' + (rem / COOLDOWN_SECONDS) * 100 + '%"></div></div><p id="cdtext" class="mt-2 text-xs text-white/55">' + esc(t("next_in", { s: rem })) + "</p></div>" : "") +
+    (S.saveErr ? '<p class="mt-3 rounded-lg border border-red-400/30 bg-red-500/10 px-3 py-2 text-xs text-red-200">' + esc(t("err_save")) + "</p>" : "");
+}
+
+function startTicker() {
+  clearInterval(S.ticker);
+  if (S.cdEnd <= Date.now()) return;
+  S.ticker = setInterval(function () {
+    var rem = remaining();
+    if (rem <= 0) { clearInterval(S.ticker); updateButton(); return; }
+    var bar = $("#cdbar"), tx = $("#cdtext");
+    if (bar) bar.style.width = (rem / COOLDOWN_SECONDS) * 100 + "%";
+    if (tx) tx.textContent = t("next_in", { s: rem });
+  }, 250);
+}
+
+// ~1.6s of spinning digits, then the final value
+function roll(final) {
+  clearTimeout(S.timer);
+  S.rolling = true;
+  updateButton();
+  var start = performance.now();
+  (function tick() {
+    var el = performance.now() - start;
+    if (el >= ROLL_MS) { S.display = final; S.rolling = false; updateDigits(true); updateButton(); return; }
+    S.display = randomInt(5, 100);
+    updateDigits(false);
+    S.timer = setTimeout(tick, 55 + (el / ROLL_MS) * 150);
+  })();
+}
+
+function generate(withCooldown) {
+  var value = generateNumber();
+  S.saveErr = !saveResult(S.slot.id, value);
+  S.stored = { value: value, at: Date.now(), userId: getUserId(), slotId: S.slot.id };
+  if (withCooldown) {
+    S.cdEnd = Date.now() + COOLDOWN_SECONDS * 1000;
+    setCooldownEnd(S.slot.id, S.cdEnd);
+    startTicker();
+  }
+  roll(value);
+}
+
+function renderSlot(id) {
+  var slot = SLOTS.filter(function (s) { return s.id === id; })[0];
+  window.scrollTo(0, 0);
+  if (!slot) {
+    $("#main").innerHTML = '<div class="mx-auto max-w-3xl px-4 py-24 text-center"><p class="text-xl font-bold">' + esc(t("not_found")) + '</p><a href="#/catalog" class="mt-6 inline-block rounded-lg border border-[#f5c451]/50 px-4 py-2 text-[#f5c451]">' + esc(t("back")) + "</a></div>";
+    return;
+  }
+  var stored = getResult(slot.id);
+  S = { slot: slot, stored: stored, display: stored ? stored.value : null, rolling: false, cdEnd: getCooldownEnd(slot.id), saveErr: false, timer: 0, ticker: 0 };
+
+  $("#main").innerHTML =
+    '<div class="animate-fade-up mx-auto max-w-5xl px-4 pb-16 pt-6 sm:px-6">' +
+    '<a href="#/catalog" class="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-sm font-semibold text-white/80 transition hover:border-[#f5c451] hover:text-[#f5c451]">' + esc(t("back")) + "</a>" +
+    '<div class="relative mt-5 overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#2a1b4d] to-[#07060d]"><img src="' + slot.image + '" alt="' + esc(slot.name) + '" onerror="this.style.display=\'none\'" class="absolute inset-0 h-full w-full object-cover opacity-70">' +
+    '<div class="absolute inset-0 bg-gradient-to-t from-[#07060d] via-[#07060d]/55 to-[#07060d]/10"></div>' +
+    '<div class="relative flex min-h-[220px] flex-col justify-end gap-3 p-6 sm:min-h-[280px] sm:p-9"><span class="w-fit rounded-full border border-white/25 bg-black/50 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#f5c451] backdrop-blur">' + esc(t("cat_" + slot.category)) + "</span>" +
+    '<h1 class="text-2xl font-black leading-tight sm:text-4xl">' + esc(slot.name) + '</h1><p class="max-w-xl text-sm text-white/75 sm:text-base">' + esc(t("desc_" + slot.category)) + "</p></div></div>" +
+    '<section class="animate-pulse-glow relative mt-6 overflow-hidden rounded-3xl border border-[#f5c451]/40 bg-gradient-to-b from-[#1b1230] via-[#110e1a] to-[#0b0912] px-4 py-10 text-center sm:py-14">' +
+    '<div class="pointer-events-none absolute left-1/2 top-0 h-48 w-[80%] -translate-x-1/2 rounded-full bg-[#8b5cf6]/25 blur-3xl"></div>' +
+    '<p class="relative text-xs font-semibold uppercase tracking-[0.25em] text-white/50">' + esc(t("current_label")) + "</p>" +
+    '<div id="digits" class="relative mt-6 flex items-center justify-center gap-2 sm:gap-4" aria-live="polite"></div>' +
+    '<p id="saved" class="relative mt-5 text-xs text-white/45"></p>' +
+    '<div id="genwrap" class="relative mx-auto mt-8 max-w-md px-2"></div></section>' +
+    (registered ? "" : '<div class="mt-6">' + registerCard() + "</div>") +
+    '<div class="mt-12 space-y-8">' + howItWorks() + disclaimer() + "</div></div>";
+
+  updateDigits(!!stored);
+  updateButton();
+  if (!registered) return;
+  if (stored) { startTicker(); return; }
+  generate(false); // first visit only: create & persist
+}
+
+// ---------------------------------------------------------------- router
+function render() {
+  stopTimers();
+  S = null;
+  var route = location.hash.replace(/^#/, "") || "/";
+  var m = route.match(/^\/slot\/([^\/?#]+)/);
+  renderHeader();
+  renderFooter();
+  document.documentElement.lang = lang;
+  if (m) renderSlot(decodeURIComponent(m[1])); else renderHome(route);
+}
+window.addEventListener("hashchange", render);
+
+// ---------------------------------------------------------------- events (delegation)
+document.addEventListener("click", function (e) {
+  var reg = e.target.closest("[data-register]");
+  if (reg) {
+    write(K_REG, true); // persist immediately, then unlock the UI (delay keeps the <a> alive until the browser opens it)
+    setTimeout(function () { registered = true; render(); }, 400);
+    return;
+  }
+  var chip = e.target.closest("[data-cat]");
+  if (chip) { cat = chip.getAttribute("data-cat"); updateGrid(); return; }
+  var gen = e.target.closest("#gen");
+  if (gen && S && registered && !S.rolling && getCooldownEnd(S.slot.id) <= Date.now()) generate(true);
+});
+document.addEventListener("input", function (e) {
+  if (e.target.id === "search") { query = e.target.value; updateGrid(); }
+});
+document.addEventListener("change", function (e) {
+  if (e.target.id === "lang") {
+    lang = e.target.value;
+    try { localStorage.setItem(K_LANG, lang); } catch (err) {}
+    render();
+  }
+});
+
+// ---------------------------------------------------------------- snow
+(function () {
+  var canvas = $("#snow"), ctx = canvas.getContext("2d");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2), w = 0, h = 0, flakes = [];
+  function make() { return { x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2.4 + 0.6, s: Math.random() * 0.9 + 0.35, d: Math.random() * 6.28, o: Math.random() * 0.5 + 0.4 }; }
+  function resize() {
+    w = innerWidth; h = innerHeight; canvas.width = w * dpr; canvas.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    flakes = []; for (var i = 0, n = Math.min(130, Math.floor(w / 9)); i < n; i++) flakes.push(make());
+  }
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      ctx.beginPath(); ctx.fillStyle = "rgba(255,255,255," + f.o + ")"; ctx.arc(f.x, f.y, f.r, 0, 6.2832); ctx.fill();
+      if (!reduce) { f.d += 0.012; f.y += f.s; f.x += Math.sin(f.d) * 0.45; if (f.y > h + 6) { f.y = -6; f.x = Math.random() * w; } }
+    }
+    if (!reduce) requestAnimationFrame(draw);
+  }
+  resize(); draw(); window.addEventListener("resize", resize);
+})();
+
+render();
+</script>
+</body>
+</html>
